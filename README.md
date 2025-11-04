@@ -1,16 +1,158 @@
-# vpn_app
+# 🛰️ VPN App — Flutter + Supabase + WireGuard
 
-A new Flutter project.
+A complete **VPN application** built with **Flutter**, allowing users to connect securely to VPN servers (from **ProtonVPN**) with authentication handled by **Supabase**.  
+The app supports **email/password signup**, **Google login**, **password reset**, and uses **Riverpod** for state management and **flutter_secure_storage** for secure local data storage.
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## 🧩 Features
 
-A few resources to get you started if this is your first Flutter project:
+- 🔐 **Full Authentication System** using [Supabase Auth]:
+  - Sign up with email/password  
+  - Login  
+  - Reset password  
+  - Login with Google
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- 🌐 **Secure VPN Connection** using:
+  - [`wireguard_flutter`](https://pub.dev/packages/wireguard_flutter)
+  - Custom interface setup (`wg0`) connected to stored VPN servers
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- ⚙️ **State Management** powered by [`flutter_riverpod`](https://riverpod.dev)
+- 💾 **Secure Storage** via [`flutter_secure_storage`](https://pub.dev/packages/flutter_secure_storage)
+- 📡 **Network Traffic Monitoring** (upload/download speed) via Android’s `TrafficStats`
+- 🛰️ **Automatic Connection Probing** to detect no-internet or reconnect automatically
+
+
+---
+
+## ⚡ Core VPN Logic
+
+Main file:  
+`lib/manager/vpn_notifier`
+
+Handles:
+- VPN connection with WireGuard
+- Periodic connection probing
+- Real-time speed monitoring via `MethodChannel`
+
+```dart
+static const platform = MethodChannel('com.example.vpn_app/vpn');
+final wireguard = WireGuardFlutter.instance;
+```
+
+Android channel implementation:  
+`android/app/src/main/kotlin/com/example/vpn_app/MainActivity.kt`
+
+```kotlin
+MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.example.vpn_app/vpn")
+  .setMethodCallHandler { call, result -> ... }
+```
+
+---
+
+## 🧠 Workflow Overview
+
+1. User logs in or signs up via Supabase.  
+2. After successful authentication:
+   - VPN servers are fetched from the `VPN_SERVERS` table in Supabase.
+   - Data is securely stored locally using `flutter_secure_storage`.
+3. When a server is selected:
+   - Its configuration is passed to `WireGuardFlutter`.
+   - The app tracks connection state changes (`connected`, `disconnected`, etc.).
+4. Upload/download speeds are monitored via native Android `TrafficStats`.
+
+---
+
+## 🧰 Tech Stack & Libraries
+
+| Function | Library |
+|----------|----------|
+| UI Framework | Flutter / Material |
+| State Management | Riverpod |
+| Authentication & Database | Supabase |
+| VPN Integration | wireguard_flutter |
+| Secure Local Storage | flutter_secure_storage |
+| Network Traffic | Android TrafficStats |
+| JSON Encoding | jsonEncode / jsonDecode |
+
+---
+
+## 🗄️ Supabase Database Structure
+
+### Table: `VPN_SERVERS`
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | integer | Unique server ID |
+| `server` | text | Server or country name |
+| `ip` | text | Server IP address |
+| `config` | text | WireGuard configuration (text format) |
+| `flag` | text | the country associated with each VPN server’s location |
+
+---
+
+## 🚀 How to Run Locally
+
+### 1️⃣ Requirements
+- Flutter SDK (v3.0 or later)  
+- Android Studio / VSCode  
+- A [Supabase](https://supabase.io) account  
+- Google OAuth credentials (for Google login)
+
+### 2️⃣ Install dependencies
+```bash
+flutter pub get
+```
+
+### 3️⃣ Configure Supabase
+Initialize Supabase in your app:
+
+```dart
+Supabase.initialize(
+  url: 'https://your-project.supabase.co',
+  anonKey: 'YOUR_SUPABASE_ANON_KEY',
+);
+```
+
+### 4️⃣ Run the app
+```bash
+flutter run
+```
+
+---
+
+## 🔍 Additional Notes
+
+- `flutter_secure_storage` ensures encrypted local data storage.  
+- `VpnNotifier` uses `Timer` and `StreamSubscription` for real-time reactive state updates.  
+- The app performs connection checks (TCP/UDP probes) to detect network loss and automatically attempt reconnection.  
+- Internet connectivity is verified via `1.1.1.1:53` (Cloudflare DNS).
+
+---
+
+## 🧩 VPN Connection States
+
+| State | Description |
+|--------|-------------|
+| `connecting` | Attempting to connect |
+| `connected` | Connection established |
+| `disconnected` | Disconnected from VPN |
+| `reconnecting` | Trying to reconnect |
+| `noInternet` | No internet connection detected |
+
+---
+
+## 📸 Screenshots
+
+| Onboarding | Login | Sign Up |
+|-------------|--------|---------|
+| ![Onboarding](assests/images/app_screen_shots/onboarding.png) | ![Login](assests/images/app_screen_shots/login.png) | ![Sign Up](assests/images/app_screen_shots/signUP.png) |
+
+| Reset Password | Home |
+|----------------|------|
+| ![Reset Password](assests/images/app_screen_shots/reset.png) | ![Home](assests/images/app_screen_shots/home.png) |
+
+
+
+
+---
