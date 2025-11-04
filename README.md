@@ -145,12 +145,12 @@ flutter run
 ## 📸 Screenshots
 
 | Onboarding | Login | Sign Up |
-|-------------|--------|---------|
-| ![Onboarding](assests/images/app_screen_shots/onboarding.png) | ![Login](assests/images/app_screen_shots/login.png) | ![Sign Up](assests/images/app_screen_shots/signUP.png) |
+|---------|--------|---------|
+| <img src="assests/images/app_screen_shots/onboarding.png" width="220"/>  | <img src="assests/images/app_screen_shots/login.png" width="220"/>  | <img src="assests/images/app_screen_shots/signUP.png" width="220"/>  |
 
 | Reset Password | Home |
-|----------------|------|
-| ![Reset Password](assests/images/app_screen_shots/reset.png) | ![Home](assests/images/app_screen_shots/home.png) |
+|---------|---------|
+| <img src="assests/images/app_screen_shots/reset.png" width="220"/>  | <img src="assests/images/app_screen_shots/home.png" width="220"/>  |
 
 
 
